@@ -19,6 +19,12 @@ describe('redactString', () => {
     expect(redactString('signed in as tunde@example.com now')).toBe('signed in as [redacted-email] now');
   });
 
+  it("scrubs the set out of a shared set's link", () => {
+    expect(redactString('at https://tailors-ledger.vercel.app/import#1.eyJjIjoiVHVuZGUifQ now')).toBe(
+      'at https://tailors-ledger.vercel.app/import#[redacted-set] now',
+    );
+  });
+
   it('leaves ordinary text untouched', () => {
     expect(redactString('sync failed (500) at /sync/push')).toBe('sync failed (500) at /sync/push');
   });

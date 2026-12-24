@@ -20,6 +20,20 @@ export function formatDate(ms: number): string {
   return `${formatDayMonth(ms)} ${new Date(ms).getFullYear()}`;
 }
 
+/**
+ * Reads what `formatDate` writes, as noon that day on this phone. Null for anything else,
+ * including a day that doesn't exist ("31 Feb 2026").
+ */
+export function parseDate(text: string): number | null {
+  const parts = /^(\d{1,2}) ([a-z]{3}) (\d{4})$/i.exec(text.trim());
+  if (!parts) return null;
+  const day = Number(parts[1]);
+  const month = MONTHS.findIndex((m) => m.toLowerCase() === parts[2].toLowerCase());
+  if (month < 0) return null;
+  const d = new Date(Number(parts[3]), month, day, 12);
+  return d.getMonth() === month && d.getDate() === day ? d.getTime() : null;
+}
+
 /** "Sat 14 Nov". */
 export function formatWeekday(ms: number): string {
   return `${WEEKDAYS[new Date(ms).getDay()]} ${formatDayMonth(ms)}`;

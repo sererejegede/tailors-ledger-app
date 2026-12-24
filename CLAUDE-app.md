@@ -63,7 +63,8 @@ primary actions. Stay faithful to the redesign canvas (`docs/ux-redesign-plan.md
 it); the wireframe is the older reference.
 
 ## Screen rules (redesign, 2026-11-05)
-- Headers hold only Back and the title; tab screens use a big title instead.
+- Headers hold only Back and the title; tab screens use a big title instead. The one
+  exception is Set detail's share icon, at the top right.
 - The main action is a full-width button at the bottom. On a tab screen, one **+**
   button opens a labelled menu.
 - Four button kinds: solid maroon (the main action), a 1px maroon border (focus: Next

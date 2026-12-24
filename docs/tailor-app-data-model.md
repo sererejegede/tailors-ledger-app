@@ -311,6 +311,28 @@ Units, fraction granularity (`quarters` \| `eighths`), `default_template_id`, ap
 ### Invoices (not stored)
 An invoice is the job's bill, shared as a PDF (a PNG image in the web app). It is **never saved**: it is drawn from the job, its items, its payments and the shop profile each time it's shared, so it always shows the job as it is now. It has no number and no table, and nothing about it syncs. It shows the client's name and phone (when on file), the items, the total, what's been paid (voided payments don't count), the balance due, the job's `collect_on` as the due date when one is set, and the payment details when any are filled in. Setting, changing or clearing the collection date while sharing an invoice saves it to the job.
 
+### Shared sets (not stored)
+A set can be sent to another person as a link or a plain message (spec §9b). Neither is saved and there is no table: importing one creates ordinary `measurement_sets`, `measurement_items` and `measurement_values` rows (and a `clients` row for a new client) under fresh UUIDs, in one write (§1a). The sender's ids are never sent.
+
+**The link** is `https://tailors-ledger.vercel.app/import#1.<data>`. The part after `#` stays in the browser or app and is never sent to a server. `1` is the format version; `<data>` is this JSON as UTF-8, base64url-encoded without padding:
+
+```json
+{
+  "c": "Tunde Bello",
+  "l": "Wedding agbada",
+  "m": "Men's",
+  "t": 1798117200000,
+  "n": "wants extra room at the tummy",
+  "i": [["Neck", 16.5], ["Sleeve length", 26.75]]
+}
+```
+
+`c` is the client's name, `l` the set's label, `m` the template's name, `t` when it was measured (epoch ms, the newest `current_value_at`), `n` the note and `i` the measured items in order, in canonical decimal inches. `l`, `m` and `n` are left out when empty. An app that meets a higher version says it needs updating.
+
+**The message** says the same in words, one item per line, and reads back into the same set. It leaves out the template's name, and its date has no time of day.
+
+An imported set has no `template_id`; `template_name_snapshot` is the sender's template name, if it was sent. Its values keep the date they were measured as `recorded_at`, with `source = manual`.
+
 ### sync_outbox (optional)
 If your sync engine doesn't track dirty rows for you, keep an outbox: `id`, `entity`, `entity_id`, `op` (`upsert`/`delete`), `payload`, `created_at`, `attempts`. The sync loop drains it oldest-first and clears entries on server ack. Engines like WatermelonDB and PowerSync handle this internally, so you'd skip this table when using them.
 

@@ -1,10 +1,24 @@
-import { getRelativeTime } from '../time';
+import { formatDate, getRelativeTime, parseDate } from '../time';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 const WEEK = 7 * DAY;
 const ago = (ms: number) => Date.now() - ms;
+
+describe('parseDate', () => {
+  it('reads back what formatDate writes', () => {
+    const at = parseDate('24 Dec 2026');
+    expect(at).toBe(new Date(2026, 11, 24, 12).getTime());
+    expect(formatDate(at!)).toBe('24 Dec 2026');
+  });
+
+  it('is null for anything else', () => {
+    for (const text of ['', '24/12/2026', '24 Xyz 2026', '31 Feb 2026', '24 Dec 26']) {
+      expect(parseDate(text)).toBeNull();
+    }
+  });
+});
 
 describe('getRelativeTime', () => {
   it('returns "just now" within the last minute', () => {
