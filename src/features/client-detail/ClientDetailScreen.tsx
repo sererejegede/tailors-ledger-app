@@ -95,7 +95,11 @@ export default function ClientDetailScreen({ route, navigation }: Props) {
 
   return (
     <View style={styles.screen}>
-      <ScreenHeader title={client.name || 'Unnamed'} />
+      <ScreenHeader
+        title={client.name || 'Unnamed'}
+        onTitlePress={() => openEdit('identity')}
+        titleActionLabel={`${client.name || 'Unnamed'}. Edit name or phone`}
+      />
       <ScrollView contentContainerStyle={styles.content}>
         {phone ? (
           <View style={styles.phoneRow}>

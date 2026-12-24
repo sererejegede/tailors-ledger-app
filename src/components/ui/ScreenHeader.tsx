@@ -4,11 +4,16 @@ import { useNavigation } from '@react-navigation/native';
 import { colors, space } from '@/theme/tokens';
 import { fonts } from '@/theme/typography';
 import BackIcon from '@/assets/icons/arrow-narrow-left.svg';
+import EditIcon from '@/assets/icons/edit-02.svg';
 
 type Props = {
   title: string;
   /** Defaults to going back one screen. */
   onBack?: () => void;
+  /** Makes the title tappable, with a small pencil after it (e.g. to rename a client). */
+  onTitlePress?: () => void;
+  /** Read out for the tappable title. Defaults to "<title>. Edit". */
+  titleActionLabel?: string;
 };
 
 /**
@@ -16,7 +21,7 @@ type Props = {
  * screen's actions live in its `BottomBar`. Draws under the status bar, so the route
  * hides the navigator's own header.
  */
-export function ScreenHeader({ title, onBack }: Props) {
+export function ScreenHeader({ title, onBack, onTitlePress, titleActionLabel }: Props) {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   return (
@@ -29,9 +34,23 @@ export function ScreenHeader({ title, onBack }: Props) {
       >
         <BackIcon width={24} height={24} color={colors.accent} />
       </Pressable>
-      <Text style={styles.title} numberOfLines={1} accessibilityRole="header">
-        {title}
-      </Text>
+      {onTitlePress ? (
+        <Pressable
+          onPress={onTitlePress}
+          style={({ pressed }) => [styles.titleTap, pressed && styles.pressed]}
+          accessibilityRole="button"
+          accessibilityLabel={titleActionLabel ?? `${title}. Edit`}
+        >
+          <Text style={styles.titleShrink} numberOfLines={1}>
+            {title}
+          </Text>
+          <EditIcon width={18} height={18} color={colors.muted} />
+        </Pressable>
+      ) : (
+        <Text style={styles.title} numberOfLines={1} accessibilityRole="header">
+          {title}
+        </Text>
+      )}
     </View>
   );
 }
@@ -58,6 +77,10 @@ const styles = StyleSheet.create({
   },
   back: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   title: { flex: 1, fontFamily: fonts.titleSemi, fontSize: 22, color: colors.text },
+  titleTap: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 44 },
+  // No `flex` here: on web `flex: 0` sets a zero base width and the name vanishes.
+  titleShrink: { flexShrink: 1, fontFamily: fonts.titleSemi, fontSize: 22, color: colors.text },
+  pressed: { opacity: 0.6 },
   big: {
     fontFamily: fonts.title,
     fontSize: 32,
