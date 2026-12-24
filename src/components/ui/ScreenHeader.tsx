@@ -1,4 +1,6 @@
+import type { ComponentType } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import type { SvgProps } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { colors, space } from '@/theme/tokens';
@@ -14,21 +16,23 @@ type Props = {
   onTitlePress?: () => void;
   /** Read out for the tappable title. Defaults to "<title>. Edit". */
   titleActionLabel?: string;
+  /** An icon at the top right. Only Set detail has one (*Share*); other actions go in the `BottomBar`. */
+  action?: { Icon: ComponentType<SvgProps>; label: string; onPress: () => void };
 };
 
 /**
- * The header for every screen that isn't a tab: Back and the title, nothing else. The
- * screen's actions live in its `BottomBar`. Draws under the status bar, so the route
- * hides the navigator's own header.
+ * The header for every screen that isn't a tab: Back and the title. The screen's actions
+ * live in its `BottomBar`, apart from Set detail's share icon. Draws under the status bar,
+ * so the route hides the navigator's own header.
  */
-export function ScreenHeader({ title, onBack, onTitlePress, titleActionLabel }: Props) {
+export function ScreenHeader({ title, onBack, onTitlePress, titleActionLabel, action }: Props) {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   return (
     <View style={[styles.header, { paddingTop: insets.top + space.sm }]}>
       <Pressable
         onPress={onBack ?? (() => navigation.goBack())}
-        style={styles.back}
+        style={styles.icon}
         accessibilityRole="button"
         accessibilityLabel="Back"
       >
@@ -51,6 +55,16 @@ export function ScreenHeader({ title, onBack, onTitlePress, titleActionLabel }: 
           {title}
         </Text>
       )}
+      {action ? (
+        <Pressable
+          onPress={action.onPress}
+          style={({ pressed }) => [styles.icon, pressed && styles.pressed]}
+          accessibilityRole="button"
+          accessibilityLabel={action.label}
+        >
+          <action.Icon width={24} height={24} color={colors.accent} />
+        </Pressable>
+      ) : null}
     </View>
   );
 }
@@ -75,7 +89,7 @@ const styles = StyleSheet.create({
     paddingBottom: space.xs,
     backgroundColor: colors.bg,
   },
-  back: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  icon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   title: { flex: 1, fontFamily: fonts.titleSemi, fontSize: 22, color: colors.text },
   titleTap: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 44 },
   // No `flex` here: on web `flex: 0` sets a zero base width and the name vanishes.

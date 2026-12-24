@@ -22,6 +22,7 @@ export type RootStackParamList = {
   // All of one client's jobs (S2a).
   ClientJobs: { clientId: string };
   SetDetail: { setId: string };
+  ShareSet: { setId: string };
   // These open from Settings; Templates is no longer a tab.
   ShopProfile: undefined;
   PaymentDetails: undefined;

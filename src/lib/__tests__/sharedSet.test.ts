@@ -3,6 +3,7 @@ import {
   readSharedSet,
   sharedSetLinkText,
   sharedSetMessage,
+  sharedSetSummary,
   sharedSetUrl,
   type SharedSet,
 } from '../sharedSet';
@@ -36,6 +37,13 @@ const linkTo = (json: string) => `https://x.test/import#1.${btoa(json).replace(/
 
 beforeEach(() => jest.spyOn(Date, 'now').mockReturnValue(NOW));
 afterEach(() => jest.restoreAllMocks());
+
+describe('sharedSetSummary', () => {
+  it('names the set and says when it was measured, leaving out what it has no word for', () => {
+    expect(sharedSetSummary(SET)).toBe("Wedding agbada · Men's · taken 24 Jan 2026");
+    expect(sharedSetSummary({ ...SET, label: undefined, templateName: undefined })).toBe('taken 24 Jan 2026');
+  });
+});
 
 describe('the link', () => {
   it('reads back into the same set', () => {

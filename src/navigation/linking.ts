@@ -27,6 +27,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
       ClientDetail: 'client/:clientId',
       ClientJobs: 'client/:clientId/jobs',
       SetDetail: 'set/:setId',
+      ShareSet: 'set/:setId/share',
       ShopProfile: 'settings/shop',
       PaymentDetails: 'settings/payment',
       Templates: 'templates',

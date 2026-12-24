@@ -86,6 +86,11 @@ export function sharedSetLinkText(set: SharedSet): string {
   );
 }
 
+/** Under the client's name: "Wedding agbada · Men's · taken 24 Dec 2026". */
+export function sharedSetSummary(set: SharedSet): string {
+  return [set.label, set.templateName, `taken ${formatDate(set.takenAt)}`].filter(Boolean).join(' · ');
+}
+
 const isText = (v: unknown): v is string => typeof v === 'string';
 const isOptionalText = (v: unknown): v is string | undefined => v === undefined || isText(v);
 const isInches = (v: unknown): v is number => typeof v === 'number' && v >= 0 && v < MAX_INCHES;
