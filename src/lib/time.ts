@@ -39,6 +39,11 @@ export function formatWeekday(ms: number): string {
   return `${WEEKDAYS[new Date(ms).getDay()]} ${formatDayMonth(ms)}`;
 }
 
+/** Whether two times fall on the same day on this phone. */
+export function isSameDay(a: number, b: number): boolean {
+  return formatDate(a) === formatDate(b);
+}
+
 /** The same time of day, `days` later. Calendar-based, so it survives clock changes. */
 export function addDays(ms: number, days: number): number {
   const d = new Date(ms);

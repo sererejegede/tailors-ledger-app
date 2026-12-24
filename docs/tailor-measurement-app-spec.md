@@ -151,7 +151,7 @@ A tailor can send **one measurement set** to another person, and add a set they 
 - **What's sent:** the client's name, the set's label, template name and date, each measured item's current value, and the set's note. The client's phone, photo and preferences, the set's photos, unmeasured items and earlier values are never sent.
 - **Nothing passes through our server.** The measurements are inside the link or message itself, so making and saving one work offline. Anyone who has the link can read it, and it can't be taken back.
 - **Importing always adds a new set.** It goes to the client with the same name if there is one, or to a new client; *Change* picks someone else. An existing set is never changed. Nothing is written until *Save set*.
-- **A set already on the device** (same client, items and values) says so and offers to open it.
+- **A set already on the device** (the same items, values and date, whichever client it was saved to) says so and offers to open it.
 - **A link or message that can't be read in full is refused**, never partly imported.
 - **On an iPhone**, links open in Safari, which keeps its own data apart from the home-screen app. The screen says so and offers *Copy link*, to paste in the app.
 

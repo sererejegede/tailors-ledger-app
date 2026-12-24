@@ -42,14 +42,19 @@ export async function assertNameAvailable(
   name: string,
   excludeId?: string,
 ): Promise<void> {
-  const trimmed = name.trim();
-  if (!trimmed) return; // blank drafts are exempt
-  const target = trimmed.toLowerCase();
+  if (await findClientByName(database, name, excludeId)) throw new DuplicateClientNameError(name.trim());
+}
+
+/** The client with this name (case-insensitive, trimmed), or null. A blank name finds nobody. */
+export async function findClientByName(
+  database: Database,
+  name: string,
+  excludeId?: string,
+): Promise<Client | null> {
+  const target = name.trim().toLowerCase();
+  if (!target) return null; // blank drafts are exempt
   const existing = await database.get<Client>(Tables.clients).query(notDeleted).fetch();
-  const clash = existing.some(
-    (c) => c.id !== excludeId && c.name.trim().toLowerCase() === target,
-  );
-  if (clash) throw new DuplicateClientNameError(trimmed);
+  return existing.find((c) => c.id !== excludeId && c.name.trim().toLowerCase() === target) ?? null;
 }
 
 export async function createClient(database: Database, input: NewClient): Promise<Client> {
