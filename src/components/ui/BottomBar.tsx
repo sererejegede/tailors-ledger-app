@@ -3,6 +3,9 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, space } from '@/theme/tokens';
 
+/** The bar's own height, above the phone's safe area: its padding, border and one button. */
+export const BOTTOM_BAR_HEIGHT = space.md + 52 + space.xl + 1;
+
 type Props = {
   children: ReactNode;
   /** False on a tab screen, where the tab bar already sits below and handles the inset. */

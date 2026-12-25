@@ -10,8 +10,8 @@ module.exports = {
   transform: {
     '^.+\\.[jt]sx?$': 'babel-jest',
   },
-  // WatermelonDB ships untranspiled ESM-ish modules that must go through babel.
-  transformIgnorePatterns: ['node_modules/(?!(@nozbe/watermelondb)/)'],
+  // These ship as untranspiled ES modules, so they must go through babel.
+  transformIgnorePatterns: ['node_modules/(?!(@nozbe/watermelondb|@react-navigation/core|@react-navigation/routers|nanoid|query-string|decode-uri-component|filter-obj|split-on-first|escape-string-regexp)/)'],
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
   },

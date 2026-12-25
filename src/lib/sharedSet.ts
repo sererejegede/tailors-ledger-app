@@ -228,6 +228,9 @@ function checked(set: SharedSet): SharedSet | null {
   };
 }
 
+/** Reads what follows the `#` in an opened link. */
+export const readSharedSetData = (data: string): ReadSharedSet => readSharedSet(`/import#${data}`);
+
 /** Reads whatever was opened or pasted: the link, the message, or a chat with one inside. */
 export function readSharedSet(text: string): ReadSharedSet {
   const link = /\/import#(?:(\d+)\.)?([\w-]*)/.exec(text);

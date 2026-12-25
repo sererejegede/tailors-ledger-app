@@ -32,7 +32,7 @@ export default function ShareSetScreen({ route }: Props) {
 
   const share = async (text: string, copied: string) => {
     try {
-      if ((await shareText(text, 'Share set')) === 'copied') showSnackbar({ message: copied });
+      if ((await shareText(text, 'Share set')) === 'copied') showSnackbar({ message: copied, aboveBar: true });
     } catch (e) {
       Alert.alert('Could not share', e instanceof Error ? e.message : String(e));
     }

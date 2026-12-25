@@ -23,6 +23,8 @@ export type RootStackParamList = {
   ClientJobs: { clientId: string };
   SetDetail: { setId: string };
   ShareSet: { setId: string };
+  // A set someone sent, from its link: `data` is what follows the `#` (lib/sharedSet.ts).
+  ImportSet: { data: string };
   // These open from Settings; Templates is no longer a tab.
   ShopProfile: undefined;
   PaymentDetails: undefined;

@@ -7,7 +7,7 @@ import { readSharedSet, sharedSetMessage, sharedSetUrl, type SharedSet } from '@
 import { createClient, DuplicateClientNameError, findClientByName, softDeleteClient, updateClient } from '../clients';
 import { earlierValuesByItem, saveMeasurements } from '../items';
 import { createSetWithMeasurements, setItems, setsForClient, softDeleteSet, updateSet } from '../sets';
-import { findSameSet, importSharedSet, toSharedSet } from '../sharedSets';
+import { clientOptions, findSameSet, importSharedSet, toSharedSet } from '../sharedSets';
 import { getDefaultTemplateId } from '../templates';
 
 const TAKEN = new Date(2026, 0, 24, 15, 30).getTime();
@@ -175,6 +175,23 @@ describe('findSameSet', () => {
     const two = await importSharedSet(db, SHARED, { clientName: 'Two' });
     await softDeleteClient(db, two.client.id!);
     expect(await findSameSet(db, SHARED)).toBeNull();
+  });
+});
+
+describe('clientOptions', () => {
+  it('lists every client with how many sets they have, leaving out what was deleted', async () => {
+    const tunde = await createClient(db, { name: 'Tunde Bello', phone: '0803' });
+    await createClient(db, { name: 'Ade' });
+    const gone = await createClient(db, { name: 'Gone' });
+    await softDeleteClient(db, gone.id);
+    await importSharedSet(db, SHARED, { clientId: tunde.id });
+    const deleted = await importSharedSet(db, SHARED, { clientId: tunde.id });
+    await softDeleteSet(db, deleted.id);
+
+    const options = await clientOptions(db);
+    expect(options).toHaveLength(2);
+    expect(options).toContainEqual({ id: tunde.id, name: 'Tunde Bello', phone: '0803', setCount: 1 });
+    expect(options).toContainEqual(expect.objectContaining({ name: 'Ade', setCount: 0 }));
   });
 });
 

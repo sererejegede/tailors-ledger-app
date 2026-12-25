@@ -3,7 +3,9 @@ import { Tables } from '@/db/schema';
 import type MeasurementItem from '@/db/models/MeasurementItem';
 import type MeasurementSet from '@/db/models/MeasurementSet';
 import { isSameDay } from '@/lib/time';
+import type { ClientOption } from '@/lib/importSet';
 import type { SharedSet } from '@/lib/sharedSet';
+import { searchClients } from './clients';
 import { setItems, writeNewSet, type SetOwner } from './sets';
 import { notDeleted } from './softDelete';
 
@@ -44,6 +46,22 @@ export function importSharedSet(database: Database, shared: SharedSet, owner: Se
     measuredAt: shared.takenAt,
     items: shared.items.map((it, position) => ({ ...it, position })),
   });
+}
+
+/** Every client a shared set could go to, newest first, with how many sets each has. */
+export async function clientOptions(database: Database): Promise<ClientOption[]> {
+  const [clients, sets] = await Promise.all([
+    searchClients(database, ''),
+    database.get<MeasurementSet>(Tables.measurementSets).query(notDeleted).fetch(),
+  ]);
+  const counts = new Map<string, number>();
+  for (const set of sets) counts.set(set.client.id!, (counts.get(set.client.id!) ?? 0) + 1);
+  return clients.map((c) => ({
+    id: c.id,
+    name: c.name,
+    phone: c.phone || undefined,
+    setCount: counts.get(c.id) ?? 0,
+  }));
 }
 
 export type ExistingSet = { setId: string; clientName: string };

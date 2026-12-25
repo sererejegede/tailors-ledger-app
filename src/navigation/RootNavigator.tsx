@@ -5,6 +5,7 @@ import ClientDetailScreen from '@/features/client-detail/ClientDetailScreen';
 import ClientJobsScreen from '@/features/client-detail/ClientJobsScreen';
 import SetDetailScreen from '@/features/set-detail/SetDetailScreen';
 import ShareSetScreen from '@/features/set-detail/ShareSetScreen';
+import ImportSetScreen from '@/features/import-set/ImportSetScreen';
 import ShopProfileScreen from '@/features/settings/ShopProfileScreen';
 import PaymentDetailsScreen from '@/features/settings/PaymentDetailsScreen';
 import TemplatesScreen from '@/features/templates/TemplatesScreen';
@@ -32,6 +33,7 @@ export default function RootNavigator() {
       <Stack.Screen name="ClientJobs" component={ClientJobsScreen} />
       <Stack.Screen name="SetDetail" component={SetDetailScreen} />
       <Stack.Screen name="ShareSet" component={ShareSetScreen} />
+      <Stack.Screen name="ImportSet" component={ImportSetScreen} />
       <Stack.Screen name="ShopProfile" component={ShopProfileScreen} />
       <Stack.Screen name="PaymentDetails" component={PaymentDetailsScreen} />
       <Stack.Screen name="Templates" component={TemplatesScreen} />
