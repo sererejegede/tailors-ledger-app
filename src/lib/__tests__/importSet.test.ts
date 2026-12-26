@@ -1,4 +1,4 @@
-import { linkRefusal, matchClients, saveToFor, saveToLine, type ClientOption } from '../importSet';
+import { linkRefusal, matchClients, pasteRefusal, saveToFor, saveToLine, type ClientOption } from '../importSet';
 
 const TUNDE: ClientOption = { id: 'a', name: 'Tunde Bello', phone: '0803 555 0142', setCount: 2 };
 const ADE: ClientOption = { id: 'b', name: 'Ade Okafor', setCount: 0 };
@@ -36,5 +36,17 @@ describe('linkRefusal', () => {
   it('tells a damaged link from one a newer app made', () => {
     expect(linkRefusal('incomplete').title).toBe('This link isn’t complete');
     expect(linkRefusal('newer').title).toBe('This link needs a newer app');
+  });
+});
+
+describe('pasteRefusal', () => {
+  it('quotes the line it could not read, so it can be fixed in place', () => {
+    expect(pasteRefusal({ ok: false, reason: 'unreadable', line: 'Chest: 4x' })).toContain('“Chest: 4x”');
+  });
+
+  it('says what is wrong with anything else', () => {
+    expect(pasteRefusal({ ok: false, reason: 'not_found' })).toContain('no set in this');
+    expect(pasteRefusal({ ok: false, reason: 'incomplete' })).toContain('Part of it is missing');
+    expect(pasteRefusal({ ok: false, reason: 'newer' })).toContain('newer version');
   });
 });

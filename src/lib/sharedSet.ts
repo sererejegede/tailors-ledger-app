@@ -63,8 +63,8 @@ function decode(data: string): string {
   return decodeURIComponent(bytes.replace(/[\s\S]/g, (ch) => `%${ch.charCodeAt(0).toString(16).padStart(2, '0')}`));
 }
 
-/** The set's link. Everything after the `#` stays on the phone that opens it. */
-export function sharedSetUrl(set: SharedSet): string {
+/** The whole set as what follows the `#` in its link: the format version, then the set. */
+export function sharedSetData(set: SharedSet): string {
   const payload: Payload = {
     c: oneLine(set.clientName),
     l: oneLine(set.label) || undefined,
@@ -73,8 +73,11 @@ export function sharedSetUrl(set: SharedSet): string {
     n: set.note?.trim() || undefined,
     i: set.items.map((it) => [oneLine(it.key), it.value]),
   };
-  return `${ORIGIN}/import#${VERSION}.${encode(JSON.stringify(payload))}`;
+  return `${VERSION}.${encode(JSON.stringify(payload))}`;
 }
+
+/** The set's link. Everything after the `#` stays on the phone that opens it. */
+export const sharedSetUrl = (set: SharedSet): string => `${ORIGIN}/import#${sharedSetData(set)}`;
 
 /** What *Share link* sends: whose set it is, then the link. */
 export function sharedSetLinkText(set: SharedSet): string {

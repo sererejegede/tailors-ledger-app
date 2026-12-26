@@ -41,6 +41,12 @@ describe("a shared set's link", () => {
     expect(pathFor(stateFor('/import'))).toBe('/import');
   });
 
+  it('replaces a broken link in the address bar with the set that was pasted instead', () => {
+    const pasted = stateFor(`import#${DATA}`);
+    window.history.replaceState(null, '', '/import#1.broken');
+    expect(pathFor(pasted)).toBe(`/import#${DATA}`);
+  });
+
   it('opens on top of what is already there, so a session in progress is kept', () => {
     const action = getActionFromState(stateFor(`import#${DATA}`), linking.config as never);
     expect(action).toMatchObject({ type: 'NAVIGATE', payload: { name: 'ImportSet', params: { data: DATA } } });

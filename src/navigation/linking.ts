@@ -39,9 +39,9 @@ export const linking: LinkingOptions<RootStackParamList> = {
   getPathFromState: (state, options) => {
     const route = findFocusedRoute(state as NavigationState);
     if (route?.name !== 'ImportSet') return getPathFromState(state, options);
+    const data = (route.params as { data?: string } | undefined)?.data ?? '';
     // The navigator keeps a `#` that's already in the address, so adding it again would double it.
-    if (addressHash()) return '/import';
-    return `/import#${(route.params as { data?: string } | undefined)?.data ?? ''}`;
+    return addressHash() === data ? '/import' : `/import#${data}`;
   },
   config: {
     // Opening a link (or refreshing) puts the Clients home underneath, so Back has somewhere to go.

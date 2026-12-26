@@ -31,10 +31,10 @@ export function saveToLine(to: SaveTo): string {
   return 'client' in to ? `Already in your clients · ${setCountLabel(to.client.setCount)}` : 'New client';
 }
 
-type Refusal = Extract<ReadSharedSet, { ok: false }>['reason'];
+type Refusal = Extract<ReadSharedSet, { ok: false }>;
 
 /** What to say about a link that can't be read. Nothing is ever partly added. */
-export function linkRefusal(reason: Refusal): { title: string; body: string } {
+export function linkRefusal(reason: Refusal['reason']): { title: string; body: string } {
   if (reason === 'newer') {
     return {
       title: 'This link needs a newer app',
@@ -45,4 +45,18 @@ export function linkRefusal(reason: Refusal): { title: string; body: string } {
     title: 'This link isn’t complete',
     body: 'Part of it is missing, so nothing was added. Ask for it to be sent again, or ask for it as a message.',
   };
+}
+
+/** Under the box, when what was pasted can't be read. The text stays there to be fixed. */
+export function pasteRefusal(refusal: Refusal): string {
+  switch (refusal.reason) {
+    case 'not_found':
+      return 'There’s no set in this. Copy the whole link or message, then paste it again.';
+    case 'incomplete':
+      return 'Part of it is missing. Copy the whole link or message, then paste it again.';
+    case 'newer':
+      return 'It was made with a newer version of Tailor’s Ledger. Update the app, then try again.';
+    case 'unreadable':
+      return `This line can’t be read: “${refusal.line}”. Fix it here, or ask for it to be sent again.`;
+  }
 }

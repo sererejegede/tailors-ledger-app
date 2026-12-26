@@ -1,6 +1,8 @@
 import {
   parseInches,
   readSharedSet,
+  readSharedSetData,
+  sharedSetData,
   sharedSetLinkText,
   sharedSetMessage,
   sharedSetSummary,
@@ -48,6 +50,11 @@ describe('sharedSetSummary', () => {
 describe('the link', () => {
   it('reads back into the same set', () => {
     expect(read(sharedSetUrl(SET))).toEqual(SET);
+  });
+
+  it('carries a set read from a message on to Import set', () => {
+    const pasted = read(sharedSetMessage(SET));
+    expect(readSharedSetData(sharedSetData(pasted))).toEqual({ ok: true, set: pasted });
   });
 
   it('keeps the set after the #, in characters a chat app leaves alone', () => {

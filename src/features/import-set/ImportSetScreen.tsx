@@ -16,6 +16,7 @@ import { SharedSetCard } from '@/components/SharedSetCard';
 import { useSnackbar } from '@/components/Snackbar';
 import type { RootStackParamList } from '@/navigation/types';
 import { ClientPickerSheet } from './ClientPickerSheet';
+import { PasteSheet } from './PasteSheet';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ImportSet'>;
 
@@ -26,6 +27,8 @@ type Props = NativeStackScreenProps<RootStackParamList, 'ImportSet'>;
 export default function ImportSetScreen({ route, navigation }: Props) {
   const data = route.params?.data ?? '';
   const read = useMemo(() => readSharedSetData(data), [data]);
+  const [pasting, setPasting] = useState(false);
+  const closePaste = useCallback(() => setPasting(false), []);
 
   // On the web, opening a second link in the same tab changes only what follows the `#`,
   // which the navigator ignores: it would go on showing the first set.
@@ -33,7 +36,7 @@ export default function ImportSetScreen({ route, navigation }: Props) {
     if (Platform.OS !== 'web') return;
     const onHashChange = (e: HashChangeEvent) => {
       const { pathname, hash } = new URL(e.newURL);
-      if (pathname === '/import' && hash) navigation.setParams({ data: hash.slice(1) });
+      if (pathname === '/import' && hash) navigation.replace('ImportSet', { data: hash.slice(1) });
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
@@ -49,8 +52,12 @@ export default function ImportSetScreen({ route, navigation }: Props) {
           <Text style={styles.refusalBody}>{body}</Text>
         </View>
         <BottomBar>
+          <Button label="Paste it instead" onPress={() => setPasting(true)} />
           <Button kind="primary" label="Done" onPress={() => navigation.goBack()} />
         </BottomBar>
+        {pasting ? (
+          <PasteSheet onClose={closePaste} onRead={(next) => navigation.replace('ImportSet', { data: next })} />
+        ) : null}
       </View>
     );
   }
