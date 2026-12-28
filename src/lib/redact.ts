@@ -1,17 +1,20 @@
 /**
  * Redaction for anything sent to Sentry. Sync error messages can carry the server's raw
- * response body, and the auth flow carries tokens/emails — none of that should leave the
- * device. Applied in the Sentry `beforeSend` hook (sentry.web.tsx). Kept dependency-free so
+ * response body, the auth flow carries tokens/emails, and a shared set's link is the set
+ * itself — none of that should leave the device. Applied in the Sentry `beforeSend` hook (sentry.web.tsx). Kept dependency-free so
  * it's trivially unit-testable.
  */
 
 const JWT = /eyJ[\w-]+\.[\w-]+\.[\w-]+/g;
 const BEARER = /Bearer\s+[\w.\-~+/]+=*/gi;
+// A shared set's link holds a client's name and measurements after the `#` (spec §9b).
+const SHARED_SET = /(\/import#)[\w.-]+/g;
 const EMAIL = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi;
 
-/** Scrub JWTs, Bearer tokens, and emails from a single string. */
+/** Scrub shared sets, JWTs, Bearer tokens, and emails from a single string. */
 export function redactString(input: string): string {
   return input
+    .replace(SHARED_SET, '$1[redacted-set]')
     .replace(JWT, '[redacted-jwt]')
     .replace(BEARER, 'Bearer [redacted]')
     .replace(EMAIL, '[redacted-email]');

@@ -18,14 +18,16 @@ import { InstallPrompt } from '@/components/InstallPrompt';
 import { PwaUpdatePrompt } from '@/components/PwaUpdatePrompt';
 import { FadeInView, NameSheet, PlusMenu, SectionLabel, TabTitle } from '@/components/ui';
 import SearchIcon from '@/assets/icons/search-sm.svg';
+import DownloadIcon from '@/assets/icons/download-02.svg';
 import RulerIcon from '@/assets/icons/ruler.svg';
 import UserPlusIcon from '@/assets/icons/user-plus-01.svg';
+import { PasteSheet } from '@/features/import-set/PasteSheet';
 import type { RootStackParamList } from '@/navigation/types';
 
 /**
  * Clients home (S1), search-first. "This week" tiles show the jobs due and what's still
  * owed; each row shows what that client owes. The + button (S1a) starts a measure-first
- * session or adds a client by name.
+ * session, adds a client by name or imports a set someone sent.
  */
 async function defaultTemplateId(): Promise<string> {
   const settings = await getSettings(database);
@@ -44,6 +46,8 @@ export default function ClientsScreen() {
   const [jobs, setJobs] = useState<JobRow[]>([]);
   const [adding, setAdding] = useState(false);
   const [addError, setAddError] = useState<string | undefined>();
+  const [importing, setImporting] = useState(false);
+  const closeImport = useCallback(() => setImporting(false), []);
 
   const reload = useCallback(async (q: string) => {
     const [found, rows] = await Promise.all([searchClients(database, q), allJobRows(database)]);
@@ -185,12 +189,24 @@ export default function ClientsScreen() {
       )}
 
       <PlusMenu
-        accessibilityLabel="Add client or new measurement"
+        accessibilityLabel="New measurement, add client or import set"
         items={[
-          { label: 'New measurement', Icon: RulerIcon, onPress: newMeasurement },
+          // The most used sits nearest the thumb, last.
+          { label: 'Import set', Icon: DownloadIcon, onPress: () => setImporting(true) },
           { label: 'Add client', Icon: UserPlusIcon, onPress: openAdd },
+          { label: 'New measurement', Icon: RulerIcon, onPress: newMeasurement },
         ]}
       />
+
+      {importing ? (
+        <PasteSheet
+          onClose={closeImport}
+          onRead={(data) => {
+            setImporting(false);
+            navigation.navigate('ImportSet', { data });
+          }}
+        />
+      ) : null}
 
       {adding ? (
         <NameSheet

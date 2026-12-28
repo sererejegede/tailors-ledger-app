@@ -18,6 +18,7 @@ import { ItemSheet } from '@/components/ItemSheet';
 import { useShowSaved } from '@/components/Snackbar';
 import { SetImages } from '@/components/SetImages';
 import HistoryIcon from '@/assets/icons/clock-rewind.svg';
+import ShareIcon from '@/assets/icons/share-07.svg';
 import type { RootStackParamList } from '@/navigation/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SetDetail'>;
@@ -26,7 +27,8 @@ type Editing = 'label' | 'note' | null;
 /**
  * S6. Every item in full, as on the paper card: tap a row to open it (S7) for a new value
  * and its history; a small count shows how many earlier values it has. Then the note, the
- * photos and *Delete this set*, with *Re-measure* at the bottom.
+ * photos and *Delete this set*, with *Re-measure* at the bottom. The icon at the top right
+ * opens *Share set*, once there's a measurement to send.
  */
 export default function SetDetailScreen({ route, navigation }: Props) {
   const { setId } = route.params;
@@ -99,7 +101,14 @@ export default function SetDetailScreen({ route, navigation }: Props) {
 
   return (
     <View style={styles.screen}>
-      <ScreenHeader title={setTitle(set.label, set.templateNameSnapshot)} />
+      <ScreenHeader
+        title={setTitle(set.label, set.templateNameSnapshot)}
+        action={
+          filled > 0
+            ? { Icon: ShareIcon, label: 'Share set', onPress: () => navigation.navigate('ShareSet', { setId }) }
+            : undefined
+        }
+      />
 
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.metaRow}>

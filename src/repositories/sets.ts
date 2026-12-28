@@ -15,6 +15,7 @@ import { assertNameAvailable } from './clients';
  *
  * Both entry flows funnel through `createSetWithMeasurements`, which writes the set (and,
  * for measure-first, the client) only at save time — see "lazy create", data-model §1a.
+ * A set someone sent (sharedSets.ts) is written the same way, by `writeNewSet`.
  * Nothing is persisted while a session is in progress, so abandoned sessions leave no
  * empty rows behind.
  */
@@ -37,38 +38,64 @@ export type CreateSetWithMeasurements = {
   templateId: string;
   label?: string;
   items: NewMeasurementItem[];
-} & ({ clientId: string } | { clientName: string });
+} & SetOwner;
 
 export async function createSetWithMeasurements(
   database: Database,
   input: CreateSetWithMeasurements,
 ): Promise<MeasurementSet> {
   const template = await database.get<Template>(Tables.templates).find(input.templateId);
+  return writeNewSet(database, input, {
+    templateId: template.id,
+    templateName: template.name,
+    label: input.label,
+    measuredAt: nowMs(),
+    items: input.items,
+  });
+}
+
+/** Who a new set belongs to: a client already here, or a new one made with it. */
+export type SetOwner = { clientId: string } | { clientName: string };
+export type NewSet = {
+  templateId?: string;
+  templateName?: string;
+  label?: string;
+  note?: string;
+  /** When its values were taken: now, or for a set someone sent, when they measured it. */
+  measuredAt: number;
+  items: NewMeasurementItem[];
+};
+
+/**
+ * Writes a set, its items and their values, with its client if that's new, in one go.
+ * Throws `DuplicateClientNameError` and writes nothing if a new client's name is taken.
+ */
+export async function writeNewSet(database: Database, owner: SetOwner, input: NewSet): Promise<MeasurementSet> {
   // Validate the name BEFORE opening the write — assertNameAvailable queries, and
-  // WatermelonDB writes can't nest. Throws DuplicateClientNameError on a clash.
-  if ('clientName' in input) await assertNameAvailable(database, input.clientName);
+  // WatermelonDB writes can't nest.
+  if ('clientName' in owner) await assertNameAvailable(database, owner.clientName);
 
   return database.write(async () => {
     let clientId: string;
-    if ('clientId' in input) {
-      clientId = input.clientId;
+    if ('clientId' in owner) {
+      clientId = owner.clientId;
     } else {
       const client = await database.get<Client>(Tables.clients).create((c) => {
-        c.name = input.clientName.trim();
+        c.name = owner.clientName.trim();
       });
       clientId = client.id;
     }
 
     const set = await database.get<MeasurementSet>(Tables.measurementSets).create((s) => {
       s.client!.id = clientId;
-      s.templateId = template.id;
-      s.templateNameSnapshot = template.name;
+      if (input.templateId != null) s.templateId = input.templateId;
+      if (input.templateName != null) s.templateNameSnapshot = input.templateName;
       if (input.label != null) s.label = input.label;
+      if (input.note != null) s.note = input.note;
     });
 
     const itemsCol = database.get<MeasurementItem>(Tables.measurementItems);
     const valuesCol = database.get<MeasurementValue>(Tables.measurementValues);
-    const recordedAt = nowMs();
     for (const it of input.items) {
       const item = await itemsCol.create((mi) => {
         mi.set!.id = set.id;
@@ -77,7 +104,7 @@ export async function createSetWithMeasurements(
         mi.unit = it.unit ?? 'in';
         if (it.value != null) {
           mi.currentValue = it.value;
-          mi.currentValueAt = recordedAt;
+          mi.currentValueAt = input.measuredAt;
         }
       });
       if (it.value != null) {
@@ -85,7 +112,7 @@ export async function createSetWithMeasurements(
         await valuesCol.create((v) => {
           v.item!.id = item.id;
           v.value = value;
-          v.recordedAt = recordedAt;
+          v.recordedAt = input.measuredAt;
           v.source = 'manual';
         });
       }

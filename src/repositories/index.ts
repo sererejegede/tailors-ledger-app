@@ -6,6 +6,7 @@ export * as clients from './clients';
 export * as templates from './templates';
 export * as sets from './sets';
 export * as items from './items';
+export * as sharedSets from './sharedSets';
 export * as images from './images';
 export * as jobs from './jobs';
 export * as settings from './settings';

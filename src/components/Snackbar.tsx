@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radius, space, fontSizes } from '@/theme/tokens';
 import { fonts } from '@/theme/typography';
 import { Portal } from '@/components/OverlayHost';
+import { BOTTOM_BAR_HEIGHT } from '@/components/ui/BottomBar';
 
 /**
  * A transient bottom snackbar with an optional action — used for undo on a deleted template
@@ -27,6 +28,8 @@ type SnackOptions = {
   onAction?: () => void;
   /** Auto-dismiss delay in ms (default 4000). */
   duration?: number;
+  /** Sit above the screen's `BottomBar`, so its buttons can still be tapped. */
+  aboveBar?: boolean;
 };
 
 type SnackApi = { showSnackbar: (opts: SnackOptions) => void };
@@ -85,7 +88,7 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
       {current ? (
         <Portal>
           <View
-            style={[styles.wrap, { paddingBottom: insets.bottom + space.md }]}
+            style={[styles.wrap, { paddingBottom: insets.bottom + space.md + (current.aboveBar ? BOTTOM_BAR_HEIGHT : 0) }]}
             pointerEvents="box-none"
           >
             <Animated.View key={current.key} entering={FadeInDown.duration(160)} style={styles.bar}>

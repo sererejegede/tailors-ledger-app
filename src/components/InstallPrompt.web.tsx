@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { isIosSafari, isStandalone } from '@/lib/browser.web';
 import { colors, radius, space, fontSizes } from '@/theme/tokens';
 import { buttonLabel, fonts } from '@/theme/typography';
 import XCloseIcon from '@/assets/icons/x-close.svg';
@@ -21,23 +22,6 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 const DISMISS_KEY = 'pwa-install-dismissed';
-
-function isStandalone(): boolean {
-  return (
-    window.matchMedia?.('(display-mode: standalone)').matches ||
-    // iOS Safari exposes standalone on navigator when launched from the home screen.
-    (window.navigator as unknown as { standalone?: boolean }).standalone === true
-  );
-}
-
-function isIosSafari(): boolean {
-  const ua = window.navigator.userAgent;
-  // iPadOS 13+ reports as Mac, so also treat touch-capable "Mac" as iOS.
-  const iOS = /iphone|ipad|ipod/i.test(ua) || (/Macintosh/.test(ua) && 'ontouchend' in window);
-  // Chrome/Firefox on iOS (CriOS/FxiOS) can't Add-to-Home-Screen — only Safari.
-  const otherBrowser = /crios|fxios|edgios/i.test(ua);
-  return iOS && !otherBrowser;
-}
 
 export function InstallPrompt() {
   const insets = useSafeAreaInsets();

@@ -86,12 +86,14 @@ Before saving, items edited this session carry a subtle "changed" marker so the 
 
 | Screen | Purpose |
 |---|---|
-| **Clients** (home tab) | Search-first list of clients (by name/phone), with "This week" tiles: jobs due and money still owed. One **+** button opens *New measurement* and *Add client*. |
+| **Clients** (home tab) | Search-first list of clients (by name/phone), with "This week" tiles: jobs due and money still owed. One **+** button opens *New measurement*, *Add client* and *Import set*. |
 | **Jobs** (tab) | Every job, filtered All / Still owed / Paid and grouped into Due this week, Later and No date yet. |
 | **Client detail** | Client info with *Call* and *WhatsApp*, the client-level **comment**, + list of their measurement sets (shown by label, or by date if unlabelled — e.g. "Wedding outfit — 2 wks ago", "12 May"), + their latest 3 jobs and what each still owes, with *View all*. Actions: *Add job*, *New measurement*. |
 | **Client's jobs** | All of one client's jobs, grouped Still owed and Paid. |
 | **Measurement entry** | The hero screen in §4. Used for new sets and re-measures. |
-| **Set detail (view)** | All items with current values, the set note, images, and a *Re-measure* button. Tap any item to see its history or quick-edit. |
+| **Set detail (view)** | All items with current values, the set note, images, and a *Re-measure* button. A share icon at the top right opens *Share set*. Tap any item to see its history or quick-edit. |
+| **Share set** | One set as it will be sent. Actions: *Share link*, *As a message* (§9b). |
+| **Import set** | A shared set before it's saved: which client it goes to, then *Save set*. Opens from a shared link, or from *Import set* on Clients by pasting the link or message (§9b). |
 | **Item history** | Timeline of an item's previous values with dates. |
 | **Templates** | Opens from Settings. List, create, and edit templates (ordered items, default unit, optional ranges). |
 | **New client** | Name only to create; phone, photo, comment all optional and deferrable. Instant. |
@@ -141,6 +143,22 @@ Rules and fields are in the data-model doc, §3.
 
 ---
 
+## 9b. Sharing a set
+
+A tailor can send **one measurement set** to another person, and add a set they were sent.
+
+- **Two ways to send.** *Share link* is the main one: the other tailor taps it and the set opens ready to save. *As a message* sends the same set as plain text, which a cutter without the app can read and another tailor can paste into the app.
+- **What's sent:** the client's name, the set's label, template name and date, each measured item's current value, and the set's note. The client's phone, photo and preferences, the set's photos, unmeasured items and earlier values are never sent.
+- **Nothing passes through our server.** The measurements are inside the link or message itself, so making and saving one work offline. Anyone who has the link can read it, and it can't be taken back.
+- **Importing always adds a new set.** It goes to the client with the same name if there is one, or to a new client; *Change* picks someone else. An existing set is never changed. Nothing is written until *Save set*.
+- **A set already on the device** (the same items, values and date, whichever client it was saved to) says so and offers to open it.
+- **A link or message that can't be read in full is refused**, never partly imported.
+- **On an iPhone**, links open in Safari, which keeps its own data apart from the home-screen app. The screen says so and offers *Copy link*, to paste in the app.
+
+The format is in the data-model doc, §3.
+
+---
+
 ## 9. Offline & sync
 
 - Local-first storage; the app is fully usable with no connection.
@@ -168,13 +186,13 @@ A new device signing into an account that already has templates uses the account
 - Offline-first with background sync
 - Soft range validation, autosave drafts, Men's/Women's starter templates
 - Jobs, payments, shareable receipts and invoices
+- Sharing one set by link or message, and importing it
 
 **Later (architected for, not built)**
 - **Voice input** as an entry accelerator for the solo case
 - Per-item notes
 - Centimeters / unit switching
 - Multi-device sync with conflict resolution
-- Sharing/exporting a set (e.g. to a cutter)
 - Point-in-time "snapshot" of a set tied to a specific order
 
 ---
